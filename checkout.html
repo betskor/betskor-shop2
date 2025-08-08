@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>سلة التسوق - BETSKOR</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      direction: rtl;
+      background-color: #f9f9f9;
+      margin: 0;
+      padding: 20px;
+    }
+
+    header {
+      background-color: #c0392b;
+      color: white;
+      padding: 20px;
+    }
+
+    header h1 {
+      margin: 0;
+    }
+
+    button {
+      padding: 10px 15px;
+      margin: 5px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .delete-btn {
+      background-color: #e74c3c;
+      color: white;
+    }
+
+    .clear-btn {
+      background-color: #555;
+      color: white;
+    }
+
+    .checkout-btn {
+      background-color: #27ae60;
+      color: white;
+      display: block;
+      width: 100%;
+      margin-top: 20px;
+    }
+
+    .cart-item {
+      background-color: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      box-shadow: 0 0 5px #ccc;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h1>🛒 سلة المشتريات</h1>
+      <button onclick="window.location.href='index.html'">🏠 الرجوع للرئيسية</button>
+    </div>
+  </header>
+
+  <h2>🛒 السلة</h2>
+  <div id="cart-items"></div>
+  <p id="total-price"></p>
+
+  <button id="clear-cart" class="clear-btn">🧹 حذف كل المنتجات</button>
+  <button id="checkout-btn" class="checkout-btn" style="display:none;" onclick="window.location.href='checkout.html'">✅ إتمام الطلب</button>
+
+  <script>
+    const cartItems = JSON.parse(localStorage.getItem("cart")) || [];
+    const cartContainer = document.getElementById("cart-items");
+    const totalPriceElem = document.getElementById("total-price");
+    const checkoutBtn = document.getElementById("checkout-btn");
+    const clearCartBtn = document.getElementById("clear-cart");
+
+    function updateCartDisplay() {
+      cartContainer.innerHTML = "";
+      let total = 0;
+
+      if (cartItems.length > 0) {
+        cartItems.forEach((item, index) => {
+          const div = document.createElement("div");
+          div.className = "cart-item";
+          div.innerHTML = `
+            <img src="${item.image}" style="width:100px; height:auto;" />
+            <h3>${item.name}</h3>
+            <p>السعر: ${item.price}</p>
+            <button class="delete-btn" onclick="removeItem(${index})">❌ حذف</button>
+          `;
+          cartContainer.appendChild(div);
+
+          // حساب السعر
+          total += parseFloat(item.price);
+        });
+
+        totalPriceElem.innerText = `💰 السعر الإجمالي: ${total} جنيه`;
+        checkoutBtn.style.display = "block";
+        clearCartBtn.style.display = "inline-block";
+      } else {
+        cartContainer.innerHTML = "<p>السلة فارغة.</p>";
+        totalPriceElem.innerText = "";
+        checkoutBtn.style.display = "none";
+        clearCartBtn.style.display = "none";
+      }
+    }
+
+    function removeItem(index) {
+      cartItems.splice(index, 1);
+      localStorage.setItem("cart", JSON.stringify(cartItems));
+      updateCartDisplay();
+    }
+
+    clearCartBtn.onclick = function () {
+      if (confirm("هل أنت متأكد من حذف كل المنتجات؟")) {
+        localStorage.removeItem("cart");
+        location.reload();
+      }
+    };
+
+    updateCartDisplay();
+  </script>
+</body>
+</html>

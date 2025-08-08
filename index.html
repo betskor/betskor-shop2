@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجر BETSKOR</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      direction: rtl;
+      background-color: #f4f4f4;
+      margin: 0;
+    }
+    header {
+      background-color: #c0392b;
+      color: #fff;
+      padding: 20px;
+      text-align: center;
+    }
+    .products {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 20px;
+    }
+    .product {
+      background-color: #fff;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      width: 250px;
+      margin: 15px;
+      padding: 15px;
+      text-align: center;
+    }
+    .product img {
+      max-width: 100%;
+      border-radius: 5px;
+    }
+    button {
+      padding: 10px 20px;
+      margin-top: 10px;
+      background-color: #111;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #searchInput {
+      padding: 10px;
+      width: 250px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🛍️ BETSKOR</h1>
+  </header>
+
+  <div style="text-align: center; margin: 20px;">
+    <input type="text" id="searchInput" placeholder="ابحث عن منتج..." />
+    <button onclick="window.location.href='cart.html'">🛒 عرض السلة</button>
+  </div>
+
+  <h2 style="text-align:center">المنتجات المتاحة</h2>
+  <section id="products-container" class="products"></section>
+
+  <button onclick="toggleAdmin()">لوحة الإدارة</button>
+
+  <div id="adminArea" style="display:none; padding: 20px;">
+    <h2>➕ إضافة منتج جديد</h2>
+    <form id="productForm">
+      <input type="text" id="productName" placeholder="اسم المنتج" required />
+      <input type="text" id="productPrice" placeholder="السعر" required />
+      <input type="file" id="productImage" accept="image/*" required />
+      <button type="submit">➕ أضف المنتج</button>
+    </form>
+  </div>
+
+  <script>
+    // عرض المنتجات من localStorage.products
+    document.addEventListener("DOMContentLoaded", function () {
+      const products = JSON.parse(localStorage.getItem("products")) || [];
+      const container = document.getElementById("products-container");
+
+      if (products.length === 0) {
+        container.innerHTML = "<p>لا توجد منتجات حالياً.</p>";
+      } else {
+products.forEach((product, index) => {
+      const div = document.createElement("div");
+      div.className = "product";
+      div.innerHTML = `
+        <img src="${product.image}" alt="${product.name}" />
+        <h3>${product.name}</h3>
+        <p>${product.price} جنيه</p>
+        <button onclick="addToCart('${product.name}', '${product.price}', '${product.image}')">أضف للعربة</button>
+        <button onclick="buyNow('${product.name}', '${product.price}', '${product.image}')">اشتري الآن</button>
+        <button onclick="deleteProduct(${index})">🗑 حذف المنتج</button>
+      `;
+      container.appendChild(div);
+    })};
+
+
+  })
+      
+
+    // دالة إضافة للسلة
+    function addToCart(name, price, image) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+      cart.push({ name, price, image });
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert("تمت إضافة المنتج للسلة ✅");
+    }
+
+    // دالة شراء الآن
+    function buyNow(name, price, image) {
+      const product = [{ name, price, image }];
+      localStorage.setItem("cart", JSON.stringify(product));
+      window.location.href = "checkout.html";
+    }
+
+    // لوحة الإدارة محمية بكلمة مرور
+    function toggleAdmin() {
+      const password = prompt("ادخل كلمة السر:");
+      if (password === "betskor123") {
+        document.getElementById("adminArea").style.display = "block";
+      } else {
+        alert("❌ كلمة السر خاطئة!");
+      }
+    }
+
+    // إضافة منتج جديد إلى products
+    document.getElementById("productForm")?.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = document.getElementById("productName").value;
+      const price = document.getElementById("productPrice").value;
+      const imageInput = document.getElementById("productImage");
+      const file = imageInput.files[0];
+
+      if (name && price && file) {
+        const reader = new FileReader();
+        reader.onload = function () {
+          const imageData = reader.result;
+          const product = { name, price, image: imageData };
+          let products = JSON.parse(localStorage.getItem("products")) || [];
+          products.push(product);
+          localStorage.setItem("products", JSON.stringify(products));
+          location.reload();
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // البحث عن منتج
+    document.getElementById("searchInput").addEventListener("input", function () {
+      const searchValue = this.value.trim().toLowerCase();
+      const allProducts = document.querySelectorAll(".product");
+      let found = false;
+
+      allProducts.forEach((product) => {
+        const name = product.querySelector("h3").textContent.toLowerCase();
+        if (name.includes(searchValue)) {
+          product.style.display = "block";
+          found = true;
+        } else {
+          product.style.display = "none";
+        }
+      });
+
+      if (!found && searchValue !== "") {
+        document.getElementById("products-container").innerHTML = `<p style='text-align:center; width:100%'>لا يوجد نتائج مطابقة.</p>`;
+      }
+    });
+  </script>
+  <script src="script.js"></script>
+  <script src="checkout.html"></script>
+  <script src="cart.html"></script>
+</body>
+</html>

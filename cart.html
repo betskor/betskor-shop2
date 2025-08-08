@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>سلة التسوق</title>
+</head>
+<body>
+    <header>
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <h1>🛒 سلة المشتريات</h1>
+      <button onclick="window.location.href='index.html'">🏠 الرجوع للرئيسية</button>
+    </div>
+  </header>
+  <h2>🛒 السلة</h2>
+  <div id="cart-items"></div>
+
+  <script>
+    const cartItems = JSON.parse(localStorage.getItem("cart")) || [];
+    const cartContainer = document.getElementById("cart-items");
+
+    if (cartItems.length > 0) {
+      cartItems.forEach(item => {
+        const div = document.createElement("div");
+        div.innerHTML = `
+          <img src="${item.image}" style="width:100px; height:auto; margin-bottom:10px;" />
+          <h3>${item.name}</h3>
+          <p>${item.price}</p>
+        `;
+        cartContainer.appendChild(div);
+      });
+    } else {
+      cartContainer.innerHTML = "<p>السلة فارغة.</p>";
+    }
+  </script>
+</body>
+</html>
